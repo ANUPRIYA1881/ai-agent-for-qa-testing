@@ -1,0 +1,13 @@
+.env
+**/.env
+**/.venv/
+**/node_modules/
+**/__pycache__/
+backend/screenshots/*.png
+
+
+.venv/
+__pycache__/
+*.pyc
+.env
+screenshots/*
