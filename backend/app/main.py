@@ -1,8 +1,6 @@
-
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-from starlette.concurrency import run_in_threadpool
 
 from urllib.parse import urlparse
 import ipaddress
@@ -31,7 +29,12 @@ app.add_middleware(
 
 app.mount(
     "/screenshots",
-    StaticFiles(directory="screenshots"),
+    StaticFiles(
+        directory=str(
+            __import__("pathlib").Path(__file__).resolve().parent.parent
+            / "screenshots"
+        )
+    ),
     name="screenshots"
 )
 
@@ -60,7 +63,11 @@ def validate_target(url: str):
             for item in addresses:
                 ip = ipaddress.ip_address(item[4][0])
 
-                if ip.is_private or ip.is_loopback or ip.is_link_local:
+                if (
+                    ip.is_private
+                    or ip.is_loopback
+                    or ip.is_link_local
+                ):
                     raise HTTPException(
                         status_code=400,
                         detail="Private network targets are blocked"
@@ -105,8 +112,7 @@ async def test_run(payload: TestRequest):
             detail="AI planner could not produce valid test steps"
         )
 
-    results, screenshot_url, duration = await run_in_threadpool(
-        run_plan,
+    results, screenshot_url, duration = await run_plan(
         url,
         plan
     )
